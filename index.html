@@ -1,0 +1,63 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Imprint — ASCII Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px Arial,sans-serif;color:#1c1c19;background:#eeeee9}header,footer,.row,label,nav{display:flex;align-items:center;gap:10px}header{height:70px;padding:0 26px;border-bottom:1px solid #ddd;background:white}strong{font-size:23px;letter-spacing:-1px}small,output,footer{font:12px monospace;color:#64645d}button,select,input,textarea{font:inherit;color:inherit;background:white;border:1px solid #dcdcd6;border-radius:7px;padding:10px;min-width:0}button,select,input{cursor:pointer}button:hover,select:hover{background:#eee}button:active{transform:translateY(1px)}.black,.black:hover{background:#191917;color:white;padding:11px 18px;border:none}main{display:grid;grid-template-columns:1fr 330px;height:calc(100dvh - 70px)}article{display:grid;grid-template-rows:1fr 52px;min-height:0;min-width:0}section{display:grid;place-items:center;min-height:0;min-width:0;position:relative}canvas{position:absolute;box-shadow:0 3px 17px #0001;cursor:move;touch-action:none}aside{padding:24px;background:#fff;overflow:auto;border-left:1px solid #ddd}footer{flex-wrap:wrap;justify-content:space-between;padding:0 24px}h3{font-weight:600;font-size:14px;margin:0 0 15px}nav{background:#f1f1ed;padding:3px;border-radius:8px;gap:3px}nav button{flex:1;border:none;background:none;color:#666}nav .on{color:black;background:white;box-shadow:0 1px 3px #0002}hr{border:0;border-top:1px solid #e6e6e0;margin:22px 0}label{justify-content:space-between;margin:16px 0 6px;font-size:13px}select,textarea,input[type=text],#upload{width:100%}input[type=range]{padding:0;width:100%;accent-color:#252522;height:14px;margin:0}input[type=color]{padding:2px;height:30px;width:44px}input[type=checkbox]{accent-color:black}aside select,#upload,textarea{margin-top:12px}#upload{border-style:dashed;padding:14px}#upload small{display:block;margin-top:5px}#colors button{height:29px;width:29px;border-radius:50%;border:1px solid #0002}#colors{gap:7px}#colors button:hover{outline:1px solid;outline-offset:2px}#message{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header small{border-left:1px solid #ddd;padding-left:14px;margin-left:5px}#format{width:auto}#reset{margin-left:auto;border:none}#logo{font:bold 27px monospace;letter-spacing:-3px} @media(max-width:720px){header{height:58px;padding:0 12px;gap:5px}header small{display:none}main{display:block;height:auto}article{height:49dvh;position:sticky;top:0;background:#eeeee9;z-index:2}aside{overflow:visible}#message{display:none}footer{padding:0 12px;font-size:10px}strong{font-size:19px}.black{padding:10px}}
+</style>
+<header><span id=logo>✳</span><strong>Imprint</strong><small>ASCII STUDIO</small><button id=reset>Reset</button><button id=save class=black>↓ &nbsp; Export PNG</button></header>
+<main><article><section><canvas id=art aria-label="ASCII artwork. Drag to move the subject"></canvas></section><footer><select id=format aria-label="Canvas size"><optgroup label="Substack"><option value="2400,1600">Post thumbnail · 3:2</option><option value="1200,630">Social preview</option><option value="2400,2400">Full-width post · 1:1</option><option value="1600,900">Header cover</option><option value="1100,220">Email banner</option><option value="1344,256">Wordmark</option><option value="600,600">Welcome image</option><option value="256,256">Logo</option></optgroup><option value="1600,2000">Portrait · 4:5</option></select><span id=message>Drag to move</span><span id=size></span></footer></article>
+<aside><h3>Subject</h3><nav><button class=on>Shape</button><button>Image</button><button>Text</button></nav>
+<select id=shape aria-label="Shape"><option>Folded ribbon</option><option>Sphere</option><option>Cursor</option><option>Ring</option></select>
+<button id=upload hidden>+ Choose image<small>or drop / paste anywhere</small></button><input type=file id=file accept="image/*" hidden>
+<textarea id=words hidden rows=3 aria-label="Subject text">404</textarea>
+<div id=sliders></div><label>Characters <input id=ramp type=text style="width:60%;font:14px monospace" value=".:+xX#%@█"></label><label>Invert tones<input id=invert type=checkbox></label>
+<hr><h3>Letter field</h3><input type=text id=letters value="gram" aria-label="Background letters"><div id=field></div>
+<hr><h3>Palette</h3><div id=colors class=row></div><div class=row style="justify-content:space-between"><label>Ink<input id=ink type=color value="#121211"></label><label>Paper<input id=paper type=color value="#fafaf8"></label></div>
+<label>Transparent paper<input id=clearbg type=checkbox></label><button id=center style="width:100%;margin-top:12px">Center subject</button>
+</aside></main>
+<script>
+const $=s=>document.querySelector(s),id=s=>$('#'+s),v=s=>id(s).value,num=s=>+v(s),c=id('art'),g=c.getContext('2d'),src=document.createElement('canvas'),a=src.getContext('2d',{willReadFrequently:true}),tabs=[...document.querySelectorAll('nav button')];
+let mode=0,img=null,x=.5,y=.5,drag,frame;
+for(let [name,title,min,max,val,group] of [['scale','Scale',10,150,44],['cols','Grid columns',45,320,198],['contrast','Contrast',20,240,110],['light','Brightness',-80,80,0],['opacity','Opacity',0,60,13,1],['spacing','Grid columns',15,150,64,1],['spread','Spread',10,120,55,1]]){
+id(group?'field':'sliders').insertAdjacentHTML('beforeend','<label for="'+name+'">'+title+'<output id="'+name+'Val"></output></label><input type=range id="'+name+'" min="'+min+'" max="'+max+'" value="'+val+'">')}
+function palette(i,p){id('ink').value=i;id('paper').value=p;queue()}
+for(let [i,p] of [['121211','fafaf8'],['f2f1dc','171715'],['233ad3','eeefff'],['b42b13','ffead6'],['572243','f7cfe1'],['244b37','e2f2c7'],['23211f','ff632c']]){
+let b=document.createElement('button');b.title='#'+i+' / #'+p;b.style.background='linear-gradient(135deg,#'+i+' 50%,#'+p+' 50%)';b.onclick=()=>palette('#'+i,'#'+p);id('colors').append(b)}
+function tab(m){mode=m;tabs.forEach((b,i)=>{b.classList.toggle('on',i===m);id(['shape','upload','words'][i]).hidden=i!==m});queue()}
+tabs.forEach((b,i)=>b.onclick=()=>tab(i))
+function source(n){
+src.width=src.height=n;a.scale(n/500,n/500);
+function paint(path,...stops){let f=a.createLinearGradient(...stops.shift());stops.forEach((s,i)=>f.addColorStop(i/(stops.length-1),s));a.fillStyle=f;a.fill(new Path2D(path))}
+if(mode===1&&img){let k=496/Math.max(img.width,img.height),w=img.width*k,h=img.height*k;a.drawImage(img,250-w/2,250-h/2,w,h)}
+else if(mode===2){let lines=v('words').split('\n');a.font='900 100px Arial';let s=Math.min(470/Math.max(1,...lines.map(l=>a.measureText(l).width)),460/(lines.length*105));a.translate(250,250);a.scale(s,s);a.textAlign='center';a.textBaseline='middle';lines.forEach((l,i)=>a.fillText(l,0,(i-(lines.length-1)/2)*105))}
+else switch(id('shape').selectedIndex){
+case 0:
+paint('M340 64 L448 20 Q488 15 487 60 L481 244 Q470 305 431 267 L325 222Z',[340,180,480,200],'#111','#888','#000');
+paint('M73 203 L83 104 Q86 61 129 55 L439 16 Q490 8 486 62 L483 145 Q470 128 443 131Z',[270,35,285,174],'#eee','#aaa','#484848');
+paint('M54 262 L453 142 Q389 150 383 222 L391 355 L80 409Z',[250,170,286,335],'#888','#000','#222');
+paint('M16 300 Q13 234 72 221 L450 136 Q378 160 378 231 L397 386 Q403 426 355 436 L77 486 Q33 493 26 449Z',[172,192,222,462],'#fafafa','#aaa','#555','#000');break;
+case 1:let f=a.createRadialGradient(139,92,6,210,178,311);['#eee','#bbb','#555','#000','#444'].forEach((s,i)=>f.addColorStop(i/4,s));a.fillStyle=f;a.beginPath();a.arc(250,250,240,0,7);a.fill();break;
+case 2:paint('M52 12 L447 291 L269 311 L374 455 L292 496 L190 341 L63 469 Z',[110,16,340,420],'#222','#777','#000');break;
+case 3:for(let i=0;i<500;i++){let t=i*Math.PI/250;a.beginPath();a.arc(250+161*Math.cos(t),250+161*Math.sin(t),81,0,7);a.fillStyle='hsl(0,0%,'+(46+41*Math.sin(t))+'%)';a.fill()}break}}
+function fit(){let box=$('section'),k=Math.min((box.clientWidth-44)/c.width,(box.clientHeight-40)/c.height);c.style.width=c.width*k+'px';c.style.height=c.height*k+'px'}
+function draw(){
+document.querySelectorAll('input[type=range]').forEach(e=>id(e.id+'Val').value=e.value+(['cols','spacing'].includes(e.id)?'':'%'))
+let [w,h]=v('format').split(',').map(Number),mul=Math.min(6,Math.ceil(600/h)),W=c.width=w*mul,H=c.height=h*mul,S=Math.min(W,H);fit();id('size').textContent=w+' × '+h;c.style.background=id('clearbg').checked?'repeating-conic-gradient(#eee 0 25%,white 0 50%) 0 0/16px 16px':'';
+if(!id('clearbg').checked){g.fillStyle=v('paper');g.fillRect(0,0,W,H)}
+g.fillStyle=v('ink');g.textAlign='center';g.textBaseline='middle';
+let d=S/num('spacing'),letters=Array.from(v('letters')),seed=8547,rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+if(letters.length&&num('opacity'))for(let j=d/2;j<H;j+=d)for(let i=d/2;i<W;i+=d){
+let r=Math.hypot((i/W-.5),(j/H-.5)),t=Math.max(0,Math.min(1,1.75-r*100/num('spread')*1.68+rnd()*.52-.3)),q=rnd();
+g.globalAlpha=num('opacity')/100*(.09+.91*t);g.font=Math.round(d*(.42+t*1.01))+'px monospace';g.fillText(letters[Math.floor((1-t)*q*letters.length)],i,j)}
+g.globalAlpha=1;d=S/num('cols');let n=Math.round(num('scale')*num('cols')/100);source(n);let data=a.getImageData(0,0,n,n).data,chars=Array.from(v('ramp')||'.:x#@');g.font='bold '+(d*1.56)+'px monospace';
+for(let j=0;j<n;j++)for(let i=0;i<n;i++){let k=4*(j*n+i),b=(data[k]*.299+data[k+1]*.587+data[k+2]*.114)/255,z=(((id('invert').checked?b:1-b)-.5)*num('contrast')/100+.5-num('light')/100)*data[k+3]/255;
+if(z>.035)g.fillText(chars[Math.min(chars.length-1,Math.floor(z*chars.length))],W*x+(i-n/2+.5)*d,H*y+(j-n/2+.5)*d,d*1.16)}
+}
+function queue(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
+document.oninput=queue;window.onresize=fit;
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[x,y,e.clientX,e.clientY]};c.onlostpointercapture=()=>drag=null;c.onpointermove=e=>{if(!drag)return;let clamp=z=>Math.min(1,Math.max(0,z));x=clamp(drag[0]+(e.clientX-drag[2])/c.clientWidth);y=clamp(drag[1]+(e.clientY-drag[3])/c.clientHeight);queue()}
+id('center').onclick=()=>{x=y=.5;queue()}
+id('reset').onclick=()=>location.reload()
+id('format').onchange=()=>{id('clearbg').checked=['1100,220','256,256'].includes(v('format'));queue()}
+id('save').onclick=()=>{draw();let l=document.createElement('a');let out=document.createElement('canvas');[out.width,out.height]=v('format').split(',').map(Number);let ctx=out.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(c,0,0,out.width,out.height);l.download='Imprint-'+id('format').selectedOptions[0].text.split(' ·')[0]+'-'+out.width+'x'+out.height+'.png';l.href=out.toDataURL();l.click()}
+function load(f){if(!f)return;let im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{img=im;URL.revokeObjectURL(u);id('upload').textContent='Replace image';id('message').textContent=f.name;tab(1)};im.onerror=()=>{URL.revokeObjectURL(u);id('message').textContent='Try PNG or JPG'};im.src=u}
+id('upload').onclick=()=>id('file').click();id('file').onchange=e=>load(e.target.files[0]);document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])};document.onpaste=e=>load(e.clipboardData.files[0]);draw()
+</script></html>
